@@ -8,8 +8,22 @@ export const getContacts = async () => {
                                             'Content-Type': 'application/json',
                                         },
                                     });
+    //@ts-ignore
+    const contacts = response.data.results.map(contact => ({
+        id: contact.id,
+        createdAt: contact.createdAt,
+        updatedAt: contact.updatedAt,
+        email: contact.properties.email,
+        firstName: contact.properties.firstname,
+        lastName: contact.properties.lastname,
+        phone: contact.properties.phone || "+19984827768",
+        company: contact.properties.company || "HubSpot",
+        website: contact.properties.website || "hubspot.com",
+        // lifecyclestage: contact.properties.lifecyclestage
+    }));
+
     return {
-        contacts: response.data.results
+        contacts
     }
 };
 
@@ -33,7 +47,7 @@ export const createContact = async (email: string, firstName: string, lastName: 
 }
 
 export const deleteContact = async (contactId: string) => {
-    await axios.delete(`https://api.hubapi.com/crm/v3/objects/contacts/${contactId}`, {
+    const response = await axios.delete(`https://api.hubapi.com/crm/v3/objects/contacts/${contactId}`, {
         headers: {
             'Authorization': `Bearer ${ACCESS_TOKEN}`,
             'Content-Type': 'application/json',
